@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MenuMaster NG — Smart Pricing for Nigerian Food Businesses</title>
+<meta name="description" content="Ingredient-powered menu pricing, order management and customer CRM for Nigerian restaurants, caterers and food vendors."/>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f4;
+    --bg3: #eeede8;
+    --text: #1a1a18;
+    --text2: #6b6a65;
+    --text3: #9a9994;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --success-bg: #eaf3de;
+    --success-text: #3b6d11;
+    --warning-bg: #faeeda;
+    --warning-text: #ba7517;
+    --danger-bg: #fcebeb;
+    --danger-text: #a32d2d;
+    --info-bg: #e6f1fb;
+    --info-text: #185fa5;
+    --accent: #BA7517;
+    --accent-light: #fff8ed;
+    --wa: #25D366;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'Courier New', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #f0efe8;
+      --text2: #a8a79f;
+      --text3: #6b6a65;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --success-bg: #173404;
+      --success-text: #97c459;
+      --warning-bg: #412402;
+      --warning-text: #ef9f27;
+      --danger-bg: #501313;
+      --danger-text: #f09595;
+      --info-bg: #042c53;
+      --info-text: #85b7eb;
+      --accent: #ef9f27;
+      --accent-light: #412402;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font);background:var(--bg3);color:var(--text);min-height:100vh;}
+  #app{max-width:960px;margin:0 auto;padding:1rem;background:var(--bg);min-height:100vh;}
+  input,select,textarea{width:100%;padding:8px 12px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;outline:none;}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(186,117,23,0.15);}
+  .tb{padding:10px 13px;background:transparent;border:none;border-bottom:2px solid transparent;font-size:13px;color:var(--text2);cursor:pointer;font-family:var(--font);margin-bottom:-1px;white-space:nowrap;}
+  .tb.on{color:var(--text);border-bottom-color:var(--accent);font-weight:500;}
+  .sc{background:var(--bg2);border-radius:var(--radius);padding:1rem;}
+  .card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);}
+  .bp{background:var(--accent);color:var(--accent-light);border:none;border-radius:var(--radius);padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);}
+  .bp:hover{opacity:0.9;}
+  .bwa{background:var(--wa);color:#fff;border:none;border-radius:var(--radius);padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);}
+  .bwa2{background:#128C7E;color:#fff;border:none;border-radius:var(--radius);padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);}
+  .bs{background:transparent;border:0.5px solid var(--border2);border-radius:var(--radius);padding:7px 14px;font-size:13px;cursor:pointer;color:var(--text2);font-family:var(--font);}
+  .bs:hover{background:var(--bg2);}
+  .bd{background:transparent;border:0.5px solid var(--danger-text);border-radius:var(--radius);padding:5px 10px;font-size:12px;cursor:pointer;color:var(--danger-text);font-family:var(--font);}
+  .tag{display:inline-block;padding:3px 10px;border-radius:var(--radius);font-size:11px;font-weight:500;}
+  .stag{background:var(--success-bg);color:var(--success-text);}
+  .wtag{background:var(--warning-bg);color:var(--warning-text);}
+  .dtag{background:var(--danger-bg);color:var(--danger-text);}
+  .itag{background:var(--info-bg);color:var(--info-text);}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  .fld{margin-bottom:14px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:9px 10px;font-size:11px;color:var(--text2);font-weight:500;border-bottom:0.5px solid var(--border);background:var(--bg2);white-space:nowrap;}
+  td{padding:9px 10px;border-bottom:0.5px solid var(--border);vertical-align:middle;color:var(--text);}
+  tr:last-child td{border-bottom:none;}
+  .qbtn{width:28px;height:28px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;cursor:pointer;font-size:16px;color:var(--text);font-family:var(--font);display:inline-flex;align-items:center;justify-content:center;}
+  .addbtn{width:28px;height:28px;border:0.5px solid var(--accent);border-radius:var(--radius);background:transparent;cursor:pointer;font-size:18px;color:var(--accent);font-family:var(--font);display:inline-flex;align-items:center;justify-content:center;}
+  .pref-btn{padding:5px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;font-size:12px;cursor:pointer;font-family:var(--font);color:var(--text2);}
+  .pref-btn.sel{background:var(--accent);color:var(--accent-light);border-color:var(--accent);}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--info-bg);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--info-text);flex-shrink:0;}
+  .cat-btn{padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;font-size:12px;cursor:pointer;font-family:var(--font);color:var(--text2);white-space:nowrap;}
+  .cat-btn.sel{background:var(--accent);color:var(--accent-light);border-color:var(--accent);}
+  .receipt-box{background:var(--bg2);border-radius:var(--radius);padding:1rem;font-family:var(--font-mono);font-size:12px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-word;border:0.5px solid var(--border);}
+  .toast{position:fixed;top:16px;right:16px;background:var(--success-bg);color:var(--success-text);font-size:12px;padding:8px 16px;border-radius:var(--radius);opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999;font-family:var(--font);}
+  .toast.show{opacity:1;}
+  label{font-size:12px;color:var(--text2);display:block;margin-bottom:6px;}
+  @media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr 1fr;}.ord-cols{grid-template-columns:1fr !important;}}
+  @media(max-width:400px){.g2,.g3,.g4,.ord-cols{grid-template-columns:1fr !important;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="toast" class="toast">Saved</div>
+  <div id="toast2" class="toast" style="top:56px;">Copied to clipboard</div>
+
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;padding-top:0.5rem;">
+    <div>
+      <div id="biz-name" style="font-size:22px;font-weight:500;color:var(--text);">MenuMaster NG</div>
+      <div id="biz-tag" style="font-size:12px;color:var(--text2);">Ingredient-powered pricing · CRM · POS</div>
+    </div>
+    <div id="mm-hbtn" style="flex-shrink:0;margin-top:4px;"></div>
+  </div>
+
+  <div style="display:flex;border-bottom:0.5px solid var(--border);margin-bottom:1.5rem;overflow-x:auto;-webkit-overflow-scrolling:touch;">
+    <button class="tb on" id="t-dash" onclick="A.tab('dash')">Dashboard</button>
+    <button class="tb" id="t-custs" onclick="A.tab('custs')">Customers</button>
+    <button class="tb" id="t-ings" onclick="A.tab('ings')">Ingredients</button>
+    <button class="tb" id="t-recs" onclick="A.tab('recs')">Recipes</button>
+    <button class="tb" id="t-order" onclick="A.tab('order')">Take order</button>
+    <button class="tb" id="t-hist" onclick="A.tab('hist')">Orders</button>
+    <button class="tb" id="t-settings" onclick="A.tab('settings')">Settings</button>
+  </div>
+
+  <div id="mm-body"></div>
+</div>
+
+<script>
+(function(){
+const SK='menumaster-ng-v1';
+const AM='var(--accent)';
+const ING_CATS=[
+  {id:'fresh_produce',label:'Fresh produce',color:'#3B6D11'},
+  {id:'proteins',label:'Proteins & seafood',color:'#993C1D'},
+  {id:'tubers_grains',label:'Tubers & grains',color:'#BA7517'},
+  {id:'spices',label:'Spices & seasonings',color:'#534AB7'},
+  {id:'cooking_essentials',label:'Cooking essentials',color:'#0F6E56'},
+  {id:'dairy_eggs',label:'Dairy & eggs',color:'#3C3489'},
+  {id:'fruits',label:'Fruits',color:'#993556'},
+  {id:'organic_specialty',label:'Organic & specialty',color:'#085041'},
+  {id:'drinks_beverages',label:'Drinks & beverages',color:'#185FA5'},
+  {id:'other',label:'Other',color:'#5F5E5A'},
+];
+const FOOD_CATS=['Rice dishes','Soups','Proteins','Stews','Sides','Drinks','Specials'];
+const UNITS=['kg','g','litre','ml','piece','pack','bunch','cup','tablespoon','teaspoon'];
+
+const DEFAULT_DB={
+  nig:5,nrec:2,nri:3,nord:1001,ncust:1,
+  settings:{overhead:150,margin:40,bizName:'MenuMaster NG',bizTag:'Ingredient-powered pricing · CRM · POS',currency:'₦',phone:''},
+  ingredients:[
+    {id:1,name:'Long grain rice',category:'tubers_grains',unit:'kg',cpu:1600,updated:today()},
+    {id:2,name:'Chicken (whole)',category:'proteins',unit:'kg',cpu:3500,updated:today()},
+    {id:3,name:'Vegetable oil',category:'cooking_essentials',unit:'litre',cpu:2000,updated:today()},
+    {id:4,name:'Seasoning cube',category:'spices',unit:'pack',cpu:50,updated:today()},
+  ],
+  recipes:[
+    {id:1,name:'Jollof Rice',category:'Rice dishes',overhead:150,margin:40},
+  ],
+  ri:[
+    {id:1,rid:1,iid:1,qty:0.2},
+    {id:2,rid:1,iid:3,qty:0.02},
+    {id:3,rid:1,iid:4,qty:1},
+  ],
+  customers:[],
+  orders:[]
+};
+
+function today(){return new Date().toISOString().slice(0,10);}
+
+let DB;
+try{const s=localStorage.getItem(SK);DB=s?JSON.parse(s):JSON.parse(JSON.stringify(DEFAULT_DB));}
+catch(e){DB=JSON.parse(JSON.stringify(DEFAULT_DB));}
+
+let S={
+  tab:'dash',
+  ingForm:null,recForm:null,viewRid:null,
+  custForm:null,viewCid:null,
+  settingsForm:null,
+  ingFilter:'all',
+  cart:[],ordPhone:'',ordCust:null,ordRegMode:false,
+  regName:'',regAddr:'',regNotes:'',regPrefs:[],
+  walkInName:'',ordErr:'',receipt:null
+};
+
+let saveT=null,toastT=null,toast2T=null;
+
+function save(){if(saveT)clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SK,JSON.stringify(DB));showToast('toast','Saved');}catch(e){}},600);}
+function showToast(id,msg){
+  const el=document.getElementById(id);if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  const t=id==='toast'?toastT:toast2T;if(t)clearTimeout(t);
+  const nt=setTimeout(()=>el.classList.remove('show'),2200);
+  if(id==='toast')toastT=nt;else toast2T=nt;
+}
+
+function calcR(rid){
+  const r=DB.recipes.find(x=>x.id===rid);
+  if(!r)return{ingTotal:0,totalCost:0,selling:0,margin:0,overhead:0};
+  const rows=DB.ri.filter(x=>x.rid===rid);
+  const it=rows.reduce((s,x)=>{const i=DB.ingredients.find(g=>g.id===x.iid);return s+(i?i.cpu*x.qty:0);},0);
+  const oh=r.overhead!=null?r.overhead:DB.settings.overhead;
+  const mg=r.margin!=null?r.margin:DB.settings.margin;
+  const tc=it+oh;const sp=Math.ceil(tc/(1-Math.min(mg,99.9)/100));
+  return{ingTotal:Math.round(it),totalCost:Math.round(tc),selling:isFinite(sp)?sp:0,margin:mg,overhead:oh};
+}
+function custSt(cid){
+  const ords=DB.orders.filter(o=>o.custId===cid);
+  return{count:ords.length,total:ords.reduce((s,o)=>s+o.total,0),last:ords.length?ords[ords.length-1].date:null};
+}
+function getIC(id){return ING_CATS.find(c=>c.id===id)||ING_CATS[ING_CATS.length-1];}
+const cur=()=>DB.settings.currency||'₦';
+const fmt=n=>cur()+Math.round(n).toLocaleString('en-NG');
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const bdg=m=>m>=50?{cls:'stag',lbl:'Healthy'}:m>=30?{cls:'wtag',lbl:'Fair'}:{cls:'dtag',lbl:'Low'};
+const pill=m=>{const b=bdg(m);return`<span class="tag ${b.cls}">${b.lbl}</span>`;};
+const initials=n=>String(n||'').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+
+function buildReceipt(o){
+  const biz=DB.settings.bizName||'MenuMaster NG';
+  const lines=[`*${biz}*`,`━━━━━━━━━━━━━━━━━━━━`,`*ORDER RECEIPT*`,`Order #${o.id}`,`Date: ${o.date}`,`━━━━━━━━━━━━━━━━━━━━`];
+  if(o.customer&&o.customer!=='Walk-in'){
+    lines.push(`*Customer:* ${o.customer}`);
+    if(o.phone)lines.push(`*Phone:* ${o.phone}`);
+    if(o.address)lines.push(`*Address:* ${o.address}`);
+    lines.push(`━━━━━━━━━━━━━━━━━━━━`);
+  }
+  lines.push(`*ITEMS ORDERED*`);
+  o.items.forEach(it=>{const r=DB.recipes.find(x=>x.id===it.rid);if(!r)return;const{selling}=calcR(it.rid);lines.push(`• ${r.name}`);lines.push(`  ${it.qty} × ${fmt(selling)} = *${fmt(selling*it.qty)}*`);});
+  lines.push(`━━━━━━━━━━━━━━━━━━━━`,`*TOTAL: ${fmt(o.total)}*`,`━━━━━━━━━━━━━━━━━━━━`,`Thank you for your order! 🙏`);
+  if(DB.settings.phone)lines.push(`📞 ${DB.settings.phone}`);
+  return lines.join('\n');
+}
+
+function updHeader(){
+  const bn=document.getElementById('biz-name');const bt=document.getElementById('biz-tag');
+  if(bn)bn.textContent=DB.settings.bizName||'MenuMaster NG';
+  if(bt)bt.textContent=DB.settings.bizTag||'';
+  document.title=(DB.settings.bizName||'MenuMaster NG')+' — Smart Pricing';
+}
+
+function render(){
+  const hb=document.getElementById('mm-hbtn');
+  if(hb){
+    if(S.tab==='ings'&&!S.ingForm)hb.innerHTML=`<button class="bp" onclick="A.newIng()">+ Add ingredient</button>`;
+    else if(S.tab==='recs'&&!S.recForm&&!S.viewRid)hb.innerHTML=`<button class="bp" onclick="A.newRec()">+ Add recipe</button>`;
+    else if(S.tab==='custs'&&!S.custForm&&!S.viewCid)hb.innerHTML=`<button class="bp" onclick="A.newCust()">+ Add customer</button>`;
+    else hb.innerHTML='';
+  }
+  ['dash','custs','ings','recs','order','hist','settings'].forEach(t=>{
+    const el=document.getElementById('t-'+t);if(el)el.classList.toggle('on',S.tab===t);
+  });
+  const body=document.getElementById('mm-body');if(!body)return;
+  if(S.receipt&&S.tab==='order'){body.innerHTML=renderReceipt();return;}
+  const map={dash:renderDash,ings:()=>S.ingForm?renderIngForm():renderIngs(),recs:()=>S.recForm?renderRecForm():S.viewRid?renderRecDetail():renderRecs(),custs:()=>S.custForm?renderCustForm():S.viewCid?renderCustDetail():renderCusts(),order:renderOrder,hist:renderHist,settings:renderSettings};
+  if(map[S.tab])body.innerHTML=map[S.tab]();
+}
+
+/* DASHBOARD */
+function renderDash(){
+  if(!DB.recipes.length)return`<div style="text-align:center;padding:4rem;color:var(--text2);font-size:14px;"><div style="font-size:32px;margin-bottom:12px;">👋</div><div style="font-weight:500;margin-bottom:8px;">Welcome to MenuMaster NG</div><div style="font-size:13px;">Start by adding your ingredients, then build your recipes.</div><div style="margin-top:1.5rem;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button class="bp" onclick="A.tab('ings')">Add ingredients</button><button class="bs" onclick="A.tab('recs')">Add recipes</button></div></div>`;
+  const costs=DB.recipes.map(r=>({...r,...calcR(r.id)}));
+  const avgM=costs.reduce((s,c)=>s+c.margin,0)/costs.length;
+  const todayOrds=DB.orders.filter(o=>o.date===today());
+  const todayRev=todayOrds.reduce((s,o)=>s+o.total,0);
+  const totalRev=DB.orders.reduce((s,o)=>s+o.total,0);
+  const fc={};DB.orders.forEach(o=>o.items.forEach(it=>{fc[it.rid]=(fc[it.rid]||0)+it.qty;}));
+  const top=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([rid,qty])=>{const r=DB.recipes.find(x=>x.id===+rid);return{name:r?r.name:'?',qty,selling:calcR(+rid).selling};});
+  return`<div class="g4" style="margin-bottom:1.5rem;">
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:6px;">Today's revenue</div><div style="font-size:22px;font-weight:500;">${fmt(todayRev)}</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">${todayOrds.length} order${todayOrds.length!==1?'s':''}</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:6px;">Total revenue</div><div style="font-size:22px;font-weight:500;">${fmt(totalRev)}</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">${DB.orders.length} orders all time</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:6px;">Customers</div><div style="font-size:22px;font-weight:500;">${DB.customers.length}</div><div style="font-size:11px;color:var(--text2);margin-top:4px;">${DB.recipes.length} menu items</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:6px;">Avg margin</div><div style="font-size:22px;font-weight:500;">${avgM.toFixed(1)}%</div><div style="font-size:11px;margin-top:4px;">${pill(avgM)}</div></div>
+  </div>
+  ${top.length?`<div style="font-size:14px;font-weight:500;margin-bottom:12px;">Top sellers</div>
+  <div class="card" style="padding:1rem;margin-bottom:1.5rem;">${top.map((t,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;${i<top.length-1?'border-bottom:0.5px solid var(--border);':''}"><div><div style="font-size:13px;font-weight:500;">${esc(t.name)}</div><div style="font-size:11px;color:var(--text2);">${t.qty} portions sold</div></div><span style="font-size:13px;font-weight:500;">${fmt(t.selling)}</span></div>`).join('')}</div>`:''}
+  <div style="font-size:14px;font-weight:500;margin-bottom:12px;">Live menu costing</div>
+  <div class="card" style="overflow:hidden;"><div style="overflow-x:auto;"><table>
+    <thead><tr><th>Item</th><th>Ing. cost</th><th>Overhead</th><th>Total cost</th><th>Selling price</th><th>Margin</th><th>Status</th></tr></thead>
+    <tbody>${costs.map(c=>`<tr><td style="font-weight:500;">${esc(c.name)}</td><td>${fmt(c.ingTotal)}</td><td>${fmt(c.overhead)}</td><td>${fmt(c.totalCost)}</td><td style="font-weight:500;color:var(--accent);">${fmt(c.selling)}</td><td>${c.margin}%</td><td>${pill(c.margin)}</td></tr>`).join('')}</tbody>
+  </table></div></div>`;
+}
+
+/* INGREDIENTS */
+function renderIngs(){
+  const filter=S.ingFilter;
+  const filtered=filter==='all'?DB.ingredients:DB.ingredients.filter(i=>i.category===filter);
+  const grouped={};filtered.forEach(i=>{(grouped[i.category]=grouped[i.category]||[]).push(i);});
+  const filterBar=`<div style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:6px;">
+    <button class="cat-btn${filter==='all'?' sel':''}" onclick="A.setIF('all')">All (${DB.ingredients.length})</button>
+    ${ING_CATS.map(c=>{const n=DB.ingredients.filter(i=>i.category===c.id).length;return n?`<button class="cat-btn${filter===c.id?' sel':''}" onclick="A.setIF('${c.id}')">${c.label} (${n})</button>`:''}).join('')}
+  </div>`;
+  if(!filtered.length)return filterBar+`<div style="text-align:center;padding:3rem;color:var(--text2);font-size:13px;">No ingredients in this category yet.</div>`;
+  const rows=Object.entries(grouped).map(([catId,ings])=>{
+    const ic=getIC(catId);
+    return`<tr><td colspan="5" style="background:var(--bg2);padding:7px 10px;"><div style="display:flex;align-items:center;gap:8px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${ic.color};flex-shrink:0;"></span><span style="font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;">${esc(ic.label)}</span></div></td></tr>`+
+    ings.map(i=>`<tr><td style="font-weight:500;">${esc(i.name)}</td><td style="color:var(--text2);font-size:12px;">${esc(i.unit)}</td><td style="font-weight:500;color:var(--accent);">${fmt(i.cpu)}</td><td style="font-size:12px;color:var(--text2);">${i.updated||'—'}</td><td style="white-space:nowrap;"><button class="bs" style="font-size:12px;padding:4px 10px;margin-right:6px;" onclick="A.editIng(${i.id})">Edit</button><button class="bd" onclick="A.delIng(${i.id})">Delete</button></td></tr>`).join('');
+  }).join('');
+  return filterBar+`<div style="font-size:12px;color:var(--text2);padding:10px;background:var(--bg2);border-radius:var(--radius);margin-bottom:12px;">Updating a price here automatically reprices every recipe that uses that ingredient.</div>
+  <div class="card" style="overflow:hidden;"><div style="overflow-x:auto;"><table><thead><tr><th>Ingredient</th><th>Unit</th><th>Cost per unit</th><th>Last updated</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function renderIngForm(){
+  const f=S.ingForm;
+  return`<div class="card" style="padding:1.25rem;">
+    <div style="font-size:16px;font-weight:500;margin-bottom:1.25rem;">${f.editId?'Edit ingredient':'Add ingredient'}</div>
+    <div class="fld"><label>Category *</label><div style="display:flex;flex-wrap:wrap;gap:8px;">${ING_CATS.map(c=>`<button class="cat-btn${f.category===c.id?' sel':''}" onclick="A.uf('ingForm','category','${c.id}')" style="border-left:3px solid ${c.color};">${c.label}</button>`).join('')}</div></div>
+    <div class="g2"><div class="fld"><label>Ingredient name *</label><input type="text" value="${esc(f.name)}" oninput="A.uf('ingForm','name',this.value)" placeholder="e.g. Scotch bonnet pepper"/></div>
+    <div class="fld"><label>Unit</label><select onchange="A.uf('ingForm','unit',this.value)">${UNITS.map(u=>`<option value="${u}"${f.unit===u?' selected':''}>${u}</option>`).join('')}</select></div></div>
+    <div class="g2"><div class="fld"><label>Cost per unit (${esc(cur())}) *</label><input type="number" value="${esc(f.cpu)}" oninput="A.uf('ingForm','cpu',this.value)" min="0" placeholder="0"/></div>
+    <div class="fld"><label>Date updated</label><input type="date" value="${esc(f.updated||today())}" oninput="A.uf('ingForm','updated',this.value)"/></div></div>
+    <div id="ing-err" style="color:var(--danger-text);font-size:12px;min-height:16px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:8px;"><button class="bp" onclick="A.saveIng()">Save ingredient</button><button class="bs" onclick="A.cancel()">Cancel</button></div>
+  </div>`;
+}
+
+/* RECIPES */
+function ingSelectHTML(selId){
+  const bycat={};DB.ingredients.forEach(i=>{(bycat[i.category]=bycat[i.category]||[]).push(i);});
+  return`<option value="">— select ingredient —</option>`+ING_CATS.filter(c=>bycat[c.id]).map(c=>`<optgroup label="${esc(c.label)}">${bycat[c.id].map(i=>`<option value="${i.id}"${i.id===selId?' selected':''}>${esc(i.name)} (${i.unit})</option>`).join('')}</optgroup>`).join('');
+}
+function ingRows(){
+  return S.recForm.ings.map((ri,idx)=>{
+    const ing=DB.ingredients.find(x=>x.id===ri.iid);const cost=(ing&&ri.qty)?fmt(ing.cpu*ri.qty):'';
+    return`<div style="display:flex;gap:6px;margin-bottom:8px;align-items:center;">
+      <select onchange="A.upRI(${idx},'iid',+this.value)" style="flex:2;min-width:0;">${ingSelectHTML(ri.iid)}</select>
+      <input type="number" value="${ri.qty||''}" oninput="A.upRI(${idx},'qty',+this.value)" placeholder="Qty" min="0" step="0.01" style="flex:1;min-width:0;"/>
+      <span id="ic${idx}" style="font-size:12px;color:var(--text2);white-space:nowrap;min-width:70px;text-align:right;">${cost}</span>
+      ${S.recForm.ings.length>1?`<button onclick="A.rmRI(${idx})" class="bd" style="padding:5px 8px;flex-shrink:0;">×</button>`:''}
+    </div>`;}).join('');
+}
+function liveCalc(){
+  const f=S.recForm;if(!f)return;
+  f.ings.forEach((ri,idx)=>{const el=document.getElementById('ic'+idx);if(el){const ing=DB.ingredients.find(x=>x.id===ri.iid);el.textContent=(ing&&ri.qty)?fmt(ing.cpu*ri.qty):'';}});
+  const it=f.ings.filter(x=>x.iid&&x.qty).reduce((s,x)=>{const i=DB.ingredients.find(g=>g.id===x.iid);return s+(i?i.cpu*x.qty:0);},0);
+  const oh=parseFloat(f.overhead)>=0?parseFloat(f.overhead):DB.settings.overhead;
+  const mg=parseFloat(f.margin)||DB.settings.margin;
+  const tc=it+oh;const sp=Math.ceil(tc/(1-Math.min(mg,99.9)/100));
+  const el=document.getElementById('rec-live');
+  if(el)el.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;"><span style="color:var(--text2);">Ingredient total</span><span>${fmt(it)}</span></div><div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;"><span style="color:var(--text2);">Total cost</span><span>${fmt(tc)}</span></div><div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0 0;margin-top:4px;border-top:0.5px solid var(--border);font-weight:500;"><span>Suggested price</span><span style="color:var(--accent);">${fmt(sp)}</span></div>`;
+}
+function renderRecs(){
+  if(!DB.recipes.length)return`<div style="text-align:center;padding:4rem;color:var(--text2);font-size:14px;">No recipes yet. Click "+ Add recipe" to define your menu items.</div>`;
+  const grouped={};DB.recipes.forEach(r=>{(grouped[r.category]=grouped[r.category]||[]).push(r);});
+  return Object.entries(grouped).map(([cat,recs])=>`
+    <div style="font-size:11px;font-weight:500;color:var(--text2);letter-spacing:0.5px;margin:1.5rem 0 8px;text-transform:uppercase;">${esc(cat)}</div>
+    <div class="card" style="overflow:hidden;">${recs.map((r,i)=>{const{totalCost,selling,margin}=calcR(r.id);const b=bdg(margin);
+      return`<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 1.25rem;${i<recs.length-1?'border-bottom:0.5px solid var(--border);':''}flex-wrap:wrap;gap:8px;">
+        <div style="flex:1;min-width:140px;"><div style="font-size:14px;font-weight:500;">${esc(r.name)}</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">Cost: ${fmt(totalCost)} · ${margin}% margin</div></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="font-size:16px;font-weight:500;color:var(--accent);">${fmt(selling)}</span><span class="tag ${b.cls}">${b.lbl}</span>
+          <button class="bs" style="font-size:12px;padding:4px 8px;" onclick="A.editRec(${r.id})">Edit</button>
+          <button class="bd" onclick="A.delRec(${r.id})">×</button>
+        </div>
+      </div>`;}).join('')}</div>`).join('');
+}
+function renderRecForm(){
+  const f=S.recForm;
+  const it=f.ings.filter(x=>x.iid&&x.qty).reduce((s,x)=>{const i=DB.ingredients.find(g=>g.id===x.iid);return s+(i?i.cpu*x.qty:0);},0);
+  const oh=parseFloat(f.overhead)>=0?parseFloat(f.overhead):DB.settings.overhead;
+  const mg=parseFloat(f.margin)||DB.settings.margin;
+  const tc=it+oh;const sp=Math.ceil(tc/(1-Math.min(mg,99.9)/100));
+  return`<div class="card" style="padding:1.25rem;">
+    <div style="font-size:16px;font-weight:500;margin-bottom:1.25rem;">${f.editId?'Edit recipe':'Add recipe'}</div>
+    <div class="g2"><div class="fld"><label>Food name *</label><input type="text" value="${esc(f.name)}" oninput="A.uf('recForm','name',this.value)" placeholder="e.g. Egusi Soup"/></div>
+    <div class="fld"><label>Category</label><select onchange="A.uf('recForm','category',this.value)">${FOOD_CATS.map(c=>`<option value="${c}"${f.category===c?' selected':''}>${c}</option>`).join('')}</select></div></div>
+    <div class="fld"><label>Ingredients</label><div id="rec-ings">${ingRows()}</div>
+    <button class="bs" style="font-size:12px;padding:6px 12px;margin-top:4px;" onclick="A.addRI()">+ Add ingredient row</button></div>
+    <div class="g2"><div class="fld"><label>Overhead (${esc(cur())})</label><input type="number" value="${esc(f.overhead)}" oninput="A.uf('recForm','overhead',this.value);liveCalc()" min="0" placeholder="${DB.settings.overhead}"/></div>
+    <div class="fld"><label>Target margin (%)</label><input type="number" value="${esc(f.margin)}" oninput="A.uf('recForm','margin',this.value);liveCalc()" min="1" max="99" placeholder="${DB.settings.margin}"/></div></div>
+    <div id="rec-live" style="background:var(--bg2);border-radius:var(--radius);padding:1rem;margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;"><span style="color:var(--text2);">Ingredient total</span><span>${fmt(it)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;"><span style="color:var(--text2);">Total cost</span><span>${fmt(tc)}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px;padding:8px 0 0;margin-top:4px;border-top:0.5px solid var(--border);font-weight:500;"><span>Suggested price</span><span style="color:var(--accent);">${fmt(sp)}</span></div>
+    </div>
+    <div id="rec-err" style="color:var(--danger-text);font-size:12px;min-height:16px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:8px;"><button class="bp" onclick="A.saveRec()">Save recipe</button><button class="bs" onclick="A.cancel()">Cancel</button></div>
+  </div>`;
+}
+function renderRecDetail(){return renderRecs();}
+
+/* CUSTOMERS */
+function renderCusts(){
+  const totalSpend=DB.customers.reduce((s,c)=>s+custSt(c.id).total,0);
+  return`<div class="g3" style="margin-bottom:1.5rem;">
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Total customers</div><div style="font-size:22px;font-weight:500;">${DB.customers.length}</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Total spend</div><div style="font-size:22px;font-weight:500;">${fmt(totalSpend)}</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Total orders</div><div style="font-size:22px;font-weight:500;">${DB.orders.length}</div></div>
+  </div>
+  <div style="margin-bottom:12px;"><input type="text" id="cust-search" oninput="A.searchCusts(this.value)" placeholder="Search by name or phone..."/></div>
+  <div id="custs-list">${custCards(DB.customers)}</div>`;
+}
+function custCards(list){
+  if(!list.length)return`<div style="text-align:center;padding:3rem;color:var(--text2);font-size:13px;">No customers yet. They'll be added automatically when you register them during an order.</div>`;
+  return`<div class="card" style="overflow:hidden;">${list.map((c,i)=>{
+    const st=custSt(c.id);
+    const prefNames=(c.prefs||[]).map(rid=>{const r=DB.recipes.find(x=>x.id===rid);return r?r.name:'';}).filter(Boolean);
+    return`<div style="display:flex;align-items:center;gap:12px;padding:12px 1.25rem;${i<list.length-1?'border-bottom:0.5px solid var(--border);':''}flex-wrap:wrap;">
+      <div class="avatar">${initials(c.name)}</div>
+      <div style="flex:1;min-width:140px;"><div style="font-size:14px;font-weight:500;">${esc(c.name)}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px;">${esc(c.phone)}${c.address?' · '+esc(c.address):''}</div>
+      ${prefNames.length?`<div style="margin-top:4px;">${prefNames.map(n=>`<span class="tag itag" style="margin-right:4px;">${esc(n)}</span>`).join('')}</div>`:''}</div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="font-size:13px;font-weight:500;">${fmt(st.total)}</div>
+        <div style="font-size:11px;color:var(--text2);">${st.count} order${st.count!==1?'s':''}</div>
+        <div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">
+          <button class="bs" style="font-size:12px;padding:4px 10px;" onclick="A.editCust(${c.id})">Edit</button>
+          <button class="bd" onclick="A.delCust(${c.id})">×</button>
+        </div>
+      </div>
+    </div>`;}).join('')}</div>`;
+}
+function renderCustForm(){
+  const f=S.custForm;
+  return`<div class="card" style="padding:1.25rem;">
+    <div style="font-size:16px;font-weight:500;margin-bottom:1.25rem;">${f.editId?'Edit customer':'Add customer'}</div>
+    <div class="g2"><div class="fld"><label>Full name *</label><input type="text" value="${esc(f.name)}" oninput="A.uf('custForm','name',this.value)" placeholder="e.g. Ngozi Adeyemi"/></div>
+    <div class="fld"><label>Phone number *</label><input type="tel" value="${esc(f.phone)}" oninput="A.uf('custForm','phone',this.value)" placeholder="e.g. 08012345678"/></div></div>
+    <div class="fld"><label>Delivery address</label><input type="text" value="${esc(f.address)}" oninput="A.uf('custForm','address',this.value)" placeholder="Street, area, city"/></div>
+    <div class="fld"><label>Dietary notes</label><input type="text" value="${esc(f.notes)}" oninput="A.uf('custForm','notes',this.value)" placeholder="e.g. No fish, extra spicy"/></div>
+    <div class="fld"><label>Favourite dishes</label><div style="display:flex;flex-wrap:wrap;gap:8px;">${DB.recipes.map(r=>`<button class="pref-btn${(f.prefs||[]).includes(r.id)?' sel':''}" onclick="A.togglePref(${r.id})">${esc(r.name)}</button>`).join('')}</div></div>
+    <div id="cust-err" style="color:var(--danger-text);font-size:12px;min-height:16px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:8px;"><button class="bp" onclick="A.saveCust()">Save customer</button><button class="bs" onclick="A.cancel()">Cancel</button></div>
+  </div>`;
+}
+function renderCustDetail(){return renderCusts();}
+
+/* ORDER */
+function renderOrder(){
+  const cart=S.cart;const cartTotal=cart.reduce((s,ci)=>s+calcR(ci.rid).selling*ci.qty,0);
+  const cust=S.ordCust;const grouped={};DB.recipes.forEach(r=>{(grouped[r.category]=grouped[r.category]||[]).push(r);});
+  const lookup=`<div style="background:var(--bg2);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem;">
+    <div style="font-size:13px;font-weight:500;margin-bottom:10px;">Customer lookup</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input type="tel" id="ord-phone" value="${esc(S.ordPhone)}" oninput="S.ordPhone=this.value" onkeydown="if(event.key==='Enter')A.lookupPhone(this.value)" placeholder="Enter phone number to search..." style="flex:1;"/>
+      <button class="bp" style="flex-shrink:0;" onclick="A.lookupPhone(document.getElementById('ord-phone').value)">Search</button>
+    </div>
+    ${cust?`<div style="background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div class="avatar">${initials(cust.name)}</div>
+      <div style="flex:1;min-width:120px;"><div style="font-size:14px;font-weight:500;">${esc(cust.name)}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px;">${esc(cust.address||'No address saved')}</div>
+      ${cust.notes?`<div style="font-size:12px;color:var(--warning-text);margin-top:2px;">Note: ${esc(cust.notes)}</div>`:''}</div>
+      <span class="tag stag">Returning customer</span></div>
+      ${(cust.prefs&&cust.prefs.length)?`<div style="margin-top:8px;font-size:12px;color:var(--text2);">Favourite dishes highlighted below.</div>`:''}`
+    :(S.ordPhone.length>=7&&!S.ordRegMode?`<div style="background:var(--warning-bg);border-radius:var(--radius);padding:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;"><span style="font-size:13px;color:var(--warning-text);">Phone not found.</span><button class="bp" style="font-size:12px;padding:6px 14px;" onclick="A.startReg()">Register new customer</button></div>`:'')}
+    ${S.ordRegMode?`<div style="border:0.5px solid var(--border);border-radius:var(--radius);padding:1rem;margin-top:8px;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:10px;">Register new customer</div>
+      <div class="g2"><div class="fld"><label>Full name *</label><input type="text" value="${esc(S.regName)}" oninput="S.regName=this.value" placeholder="Customer name"/></div>
+      <div class="fld"><label>Delivery address</label><input type="text" value="${esc(S.regAddr)}" oninput="S.regAddr=this.value" placeholder="Street, area, city"/></div></div>
+      <div class="fld"><label>Dietary notes</label><input type="text" value="${esc(S.regNotes)}" oninput="S.regNotes=this.value" placeholder="e.g. No fish, extra spicy"/></div>
+      <div class="fld"><label>Favourite dishes</label><div style="display:flex;flex-wrap:wrap;gap:6px;">${DB.recipes.map(r=>`<button class="pref-btn${S.regPrefs.includes(r.id)?' sel':''}" onclick="A.toggleRegPref(${r.id})">${esc(r.name)}</button>`).join('')}</div></div>
+      <div id="reg-err" style="color:var(--danger-text);font-size:12px;min-height:16px;margin-bottom:6px;"></div>
+      <div style="display:flex;gap:8px;"><button class="bp" onclick="A.saveReg()">Save &amp; continue</button><button class="bs" onclick="S.ordRegMode=false;render()">Cancel</button></div>
+    </div>`:''}
+  </div>`;
+  const menu=`<div><div style="font-size:14px;font-weight:500;margin-bottom:12px;">Menu</div>
+    <div class="card" style="overflow:hidden;">${DB.recipes.length?Object.entries(grouped).map(([cat,recs])=>`
+      <div style="font-size:11px;font-weight:500;color:var(--text2);letter-spacing:0.5px;padding:8px 1.25rem 5px;border-bottom:0.5px solid var(--border);text-transform:uppercase;">${esc(cat)}</div>
+      ${recs.map(r=>{const{selling}=calcR(r.id);const ci=cart.find(x=>x.rid===r.id);const isPref=cust&&(cust.prefs||[]).includes(r.id);
+        return`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 1.25rem;border-bottom:0.5px solid var(--border);${isPref?'background:var(--info-bg);':''}">
+          <div><div style="font-size:13px;font-weight:500;">${esc(r.name)}${isPref?` <span class="tag itag" style="font-size:10px;padding:1px 6px;">Fave</span>`:''}</div><div style="font-size:12px;color:var(--accent);margin-top:1px;">${fmt(selling)}</div></div>
+          <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">${ci?`<button class="qbtn" onclick="A.cqty(${r.id},-1)">−</button><span style="font-size:13px;font-weight:500;min-width:18px;text-align:center;">${ci.qty}</span><button class="qbtn" onclick="A.cqty(${r.id},1)">+</button>`:`<button class="addbtn" onclick="A.cadd(${r.id})">+</button>`}</div>
+        </div>`;}).join('')}`).join(''):'<div style="padding:2rem;text-align:center;font-size:13px;color:var(--text2);">No recipes yet.</div>'}
+    </div></div>`;
+  const summary=`<div><div style="font-size:14px;font-weight:500;margin-bottom:12px;">Order summary</div>
+    <div class="card" style="padding:1.25rem;">
+      ${cust?`<div style="background:var(--bg2);border-radius:var(--radius);padding:10px;margin-bottom:12px;font-size:13px;"><div style="font-weight:500;">${esc(cust.name)}</div><div style="color:var(--text2);font-size:12px;margin-top:2px;">${esc(cust.phone)}</div>${cust.address?`<div style="color:var(--text2);font-size:12px;margin-top:1px;">${esc(cust.address)}</div>`:''}</div>`:`<div class="fld"><label>Customer name (walk-in)</label><input type="text" id="walkin-name" placeholder="Optional" oninput="S.walkInName=this.value"/></div>`}
+      ${cart.length?cart.map(ci=>{const r=DB.recipes.find(x=>x.id===ci.rid);if(!r)return'';const{selling}=calcR(ci.rid);
+        return`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border);">
+          <div><div style="font-size:13px;font-weight:500;">${esc(r.name)}</div><div style="font-size:12px;color:var(--text2);">× ${ci.qty} @ ${fmt(selling)}</div></div>
+          <span style="font-size:13px;font-weight:500;">${fmt(selling*ci.qty)}</span></div>`;}).join(''):`<div style="font-size:13px;color:var(--text2);text-align:center;padding:1.5rem 0;">No items yet</div>`}
+      ${cart.length?`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:0.5px solid var(--border);margin-top:4px;"><span style="font-size:15px;font-weight:500;">Total</span><span style="font-size:20px;font-weight:500;color:var(--accent);">${fmt(cartTotal)}</span></div>`:''}
+      <div id="ord-err" style="color:var(--danger-text);font-size:12px;min-height:16px;margin-bottom:8px;">${esc(S.ordErr)}</div>
+      <div style="display:flex;gap:8px;"><button class="bp" onclick="A.placeOrder()" style="flex:1;">Place order</button>${cart.length?`<button class="bd" onclick="A.clearCart()">Clear</button>`:''}</div>
+    </div></div>`;
+  return lookup+`<div class="g2 ord-cols" style="gap:1.25rem;align-items:start;">${menu}${summary}</div>`;
+}
+
+/* RECEIPT */
+function renderReceipt(){
+  const o=S.receipt;if(!o)return'';
+  const text=buildReceipt(o);
+  const waPhone=o.phone?o.phone.replace(/^0/,'234').replace(/\D/g,''):'';
+  const waMsg=encodeURIComponent(text);
+  const waLink=waPhone?`https://wa.me/${waPhone}?text=${waMsg}`:`https://wa.me/?text=${waMsg}`;
+  return`<div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;flex-wrap:wrap;">
+      <div style="flex:1;"><div style="font-size:18px;font-weight:500;">Order placed</div><div style="font-size:13px;color:var(--text2);margin-top:4px;">Order #${o.id} · ${fmt(o.total)}</div></div>
+      <span class="tag stag" style="font-size:13px;padding:6px 16px;">Confirmed</span>
+    </div>
+    <div class="card" style="padding:1.25rem;margin-bottom:1.25rem;">
+      <div style="font-size:13px;font-weight:500;margin-bottom:12px;">WhatsApp receipt — ready to send</div>
+      <div class="receipt-box">${esc(text)}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <button class="bwa" onclick="A.copyReceipt()" style="flex:1;min-width:140px;">Copy receipt text</button>
+        <button class="bwa2" onclick="window.open('${waLink}','_blank')" style="flex:1;min-width:140px;">${waPhone?'Open WhatsApp':'Open WhatsApp'}</button>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text2);">${waPhone?`Will open WhatsApp to send to ${esc(o.customer||'customer')} (${esc(o.phone)}).`:'Copy the text above and paste into WhatsApp.'}</div>
+    </div>
+    <div class="card" style="padding:1.25rem;margin-bottom:1.25rem;">
+      ${o.items.map(it=>{const r=DB.recipes.find(x=>x.id===it.rid);if(!r)return'';const{selling}=calcR(it.rid);
+        return`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);"><div><div style="font-size:13px;font-weight:500;">${esc(r.name)}</div><div style="font-size:12px;color:var(--text2);">× ${it.qty} @ ${fmt(selling)}</div></div><span style="font-size:13px;font-weight:500;">${fmt(selling*it.qty)}</span></div>`;}).join('')}
+      <div style="display:flex;justify-content:space-between;padding:12px 0 0;font-size:15px;font-weight:500;"><span>Total</span><span style="color:var(--accent);">${fmt(o.total)}</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="bp" onclick="A.newOrder()">Take another order</button>
+      <button class="bs" onclick="A.tab('hist')">View order history</button>
+    </div>
+  </div>`;
+}
+
+/* HISTORY */
+function renderHist(){
+  if(!DB.orders.length)return`<div style="text-align:center;padding:4rem;color:var(--text2);font-size:14px;">No orders placed yet.</div>`;
+  const totalRev=DB.orders.reduce((s,o)=>s+o.total,0);
+  return`<div class="g3" style="margin-bottom:1.5rem;">
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Total orders</div><div style="font-size:22px;font-weight:500;">${DB.orders.length}</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Total revenue</div><div style="font-size:22px;font-weight:500;">${fmt(totalRev)}</div></div>
+    <div class="sc"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Avg order</div><div style="font-size:22px;font-weight:500;">${fmt(totalRev/DB.orders.length)}</div></div>
+  </div>
+  <div class="card" style="overflow:hidden;"><div style="overflow-x:auto;"><table>
+    <thead><tr><th>Order #</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Receipt</th></tr></thead>
+    <tbody>${[...DB.orders].reverse().map(o=>`<tr>
+      <td style="font-weight:500;">#${o.id}</td><td style="color:var(--text2);">${o.date}</td>
+      <td><div style="font-size:13px;">${esc(o.customer||'Walk-in')}</div><div style="font-size:11px;color:var(--text2);">${esc(o.phone||'')}</div></td>
+      <td style="font-size:12px;color:var(--text2);">${o.items.map(it=>{const r=DB.recipes.find(x=>x.id===it.rid);return r?`${it.qty}× ${r.name}`:''}).filter(Boolean).join(', ')}</td>
+      <td style="font-weight:500;color:var(--accent);">${fmt(o.total)}</td>
+      <td><button class="bwa" style="font-size:11px;padding:5px 10px;" onclick="A.resendReceipt(${o.id})">WhatsApp</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div></div>`;
+}
+
+/* SETTINGS */
+function renderSettings(){
+  const f=S.settingsForm||DB.settings;const isEditing=!!S.settingsForm;
+  if(!isEditing)return`
+  <div style="font-size:14px;font-weight:500;margin-bottom:1.25rem;">Business settings</div>
+  <div class="card" style="padding:1.25rem;margin-bottom:1.25rem;">
+    ${[['Business name',DB.settings.bizName],['Tagline',DB.settings.bizTag],['WhatsApp / phone',DB.settings.phone||'Not set — add this so it appears on receipts'],['Currency',DB.settings.currency||'₦'],['Default overhead',fmt(DB.settings.overhead)+' per dish'],['Default margin',DB.settings.margin+'%']].map(([l,v],i,arr)=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;${i<arr.length-1?'border-bottom:0.5px solid var(--border);':''}"><span style="font-size:13px;color:var(--text2);flex-shrink:0;margin-right:1rem;">${l}</span><span style="font-size:13px;font-weight:500;text-align:right;">${esc(v)}</span></div>`).join('')}
+  </div>
+  <div class="card" style="padding:1.25rem;margin-bottom:1.25rem;">
+    <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Data summary</div>
+    ${[['Ingredients',DB.ingredients.length],['Recipes',DB.recipes.length],['Customers',DB.customers.length],['Orders',DB.orders.length]].map(([l,n],i,arr)=>`<div style="display:flex;justify-content:space-between;padding:8px 0;${i<arr.length-1?'border-bottom:0.5px solid var(--border);':''}"><span style="font-size:13px;color:var(--text2);">${l}</span><span style="font-size:13px;font-weight:500;">${n}</span></div>`).join('')}
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="bp" onclick="A.editSettings()">Edit settings</button>
+    <button class="bd" style="padding:9px 18px;font-size:13px;" onclick="A.resetData()">Reset all data</button>
+  </div>`;
+  return`<div style="font-size:14px;font-weight:500;margin-bottom:1.25rem;">Edit settings</div>
+  <div class="card" style="padding:1.25rem;">
+    <div class="fld"><label>Business name</label><input type="text" value="${esc(f.bizName)}" oninput="A.usf('bizName',this.value)"/></div>
+    <div class="fld"><label>Tagline / description</label><input type="text" value="${esc(f.bizTag)}" oninput="A.usf('bizTag',this.value)"/></div>
+    <div class="fld"><label>WhatsApp / business phone (shown on receipts)</label><input type="tel" value="${esc(f.phone||'')}" oninput="A.usf('phone',this.value)" placeholder="e.g. 08012345678"/></div>
+    <div class="fld" style="max-width:200px;"><label>Currency symbol</label><input type="text" value="${esc(f.currency||'₦')}" oninput="A.usf('currency',this.value)" maxlength="3"/></div>
+    <div class="g2">
+      <div class="fld"><label>Default overhead per dish (${esc(cur())})</label><input type="number" value="${esc(f.overhead)}" oninput="A.usf('overhead',+this.value)" min="0"/></div>
+      <div class="fld"><label>Default profit margin (%)</label><input type="number" value="${esc(f.margin)}" oninput="A.usf('margin',+this.value)" min="1" max="99"/></div>
+    </div>
+    <div style="display:flex;gap:8px;"><button class="bp" onclick="A.saveSettings()">Save settings</button><button class="bs" onclick="S.settingsForm=null;render()">Cancel</button></div>
+  </div>`;
+}
+
+/* ACTIONS */
+window.liveCalc=liveCalc;window.S=S;
+window.A={
+  tab(t){S.tab=t;S.ingForm=null;S.recForm=null;S.viewRid=null;S.custForm=null;S.viewCid=null;S.settingsForm=null;S.receipt=null;render();},
+  cancel(){S.ingForm=null;S.recForm=null;S.custForm=null;S.settingsForm=null;render();},
+  uf(obj,field,val){if(S[obj])S[obj][field]=val;},
+  setIF(cat){S.ingFilter=cat;render();},
+  searchCusts(q){const el=document.getElementById('custs-list');if(!el)return;const f=q?DB.customers.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.phone.includes(q)):DB.customers;el.innerHTML=custCards(f);},
+
+  newIng(){S.ingForm={editId:null,name:'',category:'fresh_produce',unit:'kg',cpu:'',updated:today()};render();},
+  editIng(id){const i=DB.ingredients.find(x=>x.id===id);if(!i)return;S.ingForm={editId:id,name:i.name,category:i.category||'other',unit:i.unit,cpu:i.cpu,updated:i.updated||today()};render();},
+  saveIng(){
+    const f=S.ingForm;
+    if(!f.name.trim()){const e=document.getElementById('ing-err');if(e)e.textContent='Name required.';return;}
+    if(!f.cpu||isNaN(f.cpu)){const e=document.getElementById('ing-err');if(e)e.textContent='Enter a valid cost.';return;}
+    if(f.editId)DB.ingredients=DB.ingredients.map(i=>i.id===f.editId?{...i,...f,cpu:parseFloat(f.cpu),name:f.name.trim()}:i);
+    else DB.ingredients.push({id:DB.nig++,name:f.name.trim(),category:f.category,unit:f.unit,cpu:parseFloat(f.cpu),updated:f.updated});
+    S.ingForm=null;render();save();
+  },
+  delIng(id){if(!confirm('Delete this ingredient?'))return;DB.ingredients=DB.ingredients.filter(x=>x.id!==id);DB.ri=DB.ri.filter(x=>x.iid!==id);render();save();},
+
+  newRec(){S.recForm={editId:null,name:'',category:FOOD_CATS[0],overhead:DB.settings.overhead,margin:DB.settings.margin,ings:[{iid:'',qty:''}]};render();},
+  editRec(id){const r=DB.recipes.find(x=>x.id===id);if(!r)return;const rows=DB.ri.filter(x=>x.rid===id);S.recForm={editId:id,name:r.name,category:r.category,overhead:r.overhead,margin:r.margin,ings:rows.length?rows.map(x=>({iid:x.iid,qty:x.qty})):[{iid:'',qty:''}]};render();},
+  saveRec(){
+    const f=S.recForm;
+    if(!f.name.trim()){const e=document.getElementById('rec-err');if(e)e.textContent='Name required.';return;}
+    const oh=parseFloat(f.overhead)>=0?parseFloat(f.overhead):DB.settings.overhead;
+    const mg=parseFloat(f.margin)||DB.settings.margin;
+    const rid=f.editId||DB.nrec;
+    if(f.editId){DB.recipes=DB.recipes.map(r=>r.id===f.editId?{...r,name:f.name.trim(),category:f.category,overhead:oh,margin:mg}:r);DB.ri=DB.ri.filter(x=>x.rid!==f.editId);}
+    else{DB.recipes.push({id:rid,name:f.name.trim(),category:f.category,overhead:oh,margin:mg});DB.nrec++;}
+    f.ings.filter(x=>x.iid&&x.qty).forEach(x=>{DB.ri.push({id:DB.nri++,rid,iid:x.iid,qty:x.qty});});
+    S.recForm=null;render();save();
+  },
+  delRec(id){if(!confirm('Delete this recipe?'))return;DB.recipes=DB.recipes.filter(x=>x.id!==id);DB.ri=DB.ri.filter(x=>x.rid!==id);render();save();},
+  addRI(){if(S.recForm){S.recForm.ings.push({iid:'',qty:''});const el=document.getElementById('rec-ings');if(el)el.innerHTML=ingRows();liveCalc();}},
+  rmRI(idx){if(S.recForm){S.recForm.ings.splice(idx,1);const el=document.getElementById('rec-ings');if(el)el.innerHTML=ingRows();liveCalc();}},
+  upRI(idx,field,val){if(S.recForm){S.recForm.ings[idx][field]=val;liveCalc();}},
+
+  newCust(){S.custForm={editId:null,name:'',phone:'',address:'',notes:'',prefs:[]};render();},
+  editCust(id){const c=DB.customers.find(x=>x.id===id);if(!c)return;S.custForm={editId:id,name:c.name,phone:c.phone,address:c.address||'',notes:c.notes||'',prefs:[...(c.prefs||[])]};render();},
+  saveCust(){
+    const f=S.custForm;
+    if(!f.name.trim()){const e=document.getElementById('cust-err');if(e)e.textContent='Name required.';return;}
+    if(!f.phone.trim()){const e=document.getElementById('cust-err');if(e)e.textContent='Phone required.';return;}
+    if(f.editId)DB.customers=DB.customers.map(c=>c.id===f.editId?{...c,name:f.name.trim(),phone:f.phone.trim(),address:f.address,notes:f.notes,prefs:f.prefs}:c);
+    else DB.customers.push({id:DB.ncust++,name:f.name.trim(),phone:f.phone.trim(),address:f.address,notes:f.notes,prefs:f.prefs,joined:today()});
+    S.custForm=null;render();save();
+  },
+  delCust(id){if(!confirm('Delete this customer?'))return;DB.customers=DB.customers.filter(x=>x.id!==id);render();save();},
+  togglePref(rid){if(!S.custForm)return;const p=S.custForm.prefs;const i=p.indexOf(rid);if(i>=0)p.splice(i,1);else p.push(rid);render();},
+
+  editSettings(){S.settingsForm={...DB.settings};render();},
+  usf(field,val){if(S.settingsForm)S.settingsForm[field]=val;},
+  saveSettings(){if(!S.settingsForm)return;DB.settings={...DB.settings,...S.settingsForm};S.settingsForm=null;updHeader();render();save();},
+  resetData(){if(!confirm('Delete all data? This cannot be undone.'))return;DB=JSON.parse(JSON.stringify(DEFAULT_DB));S.tab='dash';S.receipt=null;updHeader();render();save();},
+
+  lookupPhone(ph){S.ordPhone=ph.trim();S.ordCust=null;S.ordRegMode=false;if(ph.length>=7){const c=DB.customers.find(x=>x.phone===ph.trim());if(c)S.ordCust=c;}render();},
+  startReg(){S.ordRegMode=true;S.regName='';S.regAddr='';S.regNotes='';S.regPrefs=[];render();},
+  toggleRegPref(rid){const i=S.regPrefs.indexOf(rid);if(i>=0)S.regPrefs.splice(i,1);else S.regPrefs.push(rid);render();},
+  saveReg(){
+    if(!S.regName.trim()){const e=document.getElementById('reg-err');if(e)e.textContent='Name required.';return;}
+    const c={id:DB.ncust++,name:S.regName.trim(),phone:S.ordPhone,address:S.regAddr,notes:S.regNotes,prefs:S.regPrefs,joined:today()};
+    DB.customers.push(c);S.ordCust=c;S.ordRegMode=false;render();save();
+  },
+  cadd(rid){const ci=S.cart.find(x=>x.rid===rid);if(ci)ci.qty++;else S.cart.push({rid,qty:1});S.ordErr='';render();},
+  cqty(rid,d){const ci=S.cart.find(x=>x.rid===rid);if(!ci)return;ci.qty+=d;if(ci.qty<=0)S.cart=S.cart.filter(x=>x.rid!==rid);render();},
+  clearCart(){S.cart=[];S.ordCust=null;S.ordPhone='';S.ordRegMode=false;S.ordErr='';render();},
+  placeOrder(){
+    if(!S.cart.length){S.ordErr='Add at least one item.';render();return;}
+    const cust=S.ordCust;const walkin=document.getElementById('walkin-name');
+    const total=Math.round(S.cart.reduce((s,ci)=>s+calcR(ci.rid).selling*ci.qty,0));
+    const order={id:DB.nord++,date:today(),custId:cust?cust.id:null,customer:cust?cust.name:(walkin&&walkin.value.trim()||'Walk-in'),phone:cust?cust.phone:(S.ordPhone||''),address:cust?cust.address:'',items:S.cart.map(x=>({...x})),total};
+    DB.orders.push(order);S.cart=[];S.ordCust=null;S.ordPhone='';S.ordRegMode=false;S.ordErr='';
+    S.receipt=order;render();save();
+  },
+  copyReceipt(){
+    if(!S.receipt)return;
+    const text=buildReceipt(S.receipt);
+    if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>showToast('toast2','Copied to clipboard')).catch(()=>{fallbackCopy(text);});}
+    else fallbackCopy(text);
+  },
+  resendReceipt(id){
+    const o=DB.orders.find(x=>x.id===id);if(!o)return;
+    const waPhone=o.phone?o.phone.replace(/^0/,'234').replace(/\D/g,''):'';
+    const waLink=(waPhone?`https://wa.me/${waPhone}`:`https://wa.me/`)+`?text=${encodeURIComponent(buildReceipt(o))}`;
+    window.open(waLink,'_blank');
+  },
+  newOrder(){S.receipt=null;S.cart=[];S.ordCust=null;S.ordPhone='';S.ordRegMode=false;S.ordErr='';render();}
+};
+
+function fallbackCopy(text){try{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('toast2','Copied to clipboard');}catch(e){}}
+
+updHeader();render();
+})();
+</script>
+</body>
+</html>
